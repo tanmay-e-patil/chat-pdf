@@ -1,6 +1,7 @@
 import "./globals.css";
 import Providers from "@/components/Providers";
-import Script from "next/script";
+import { envClient } from "@/lib/env/client";
+import { OpenPanelComponent } from "@openpanel/nextjs";
 import { Toaster } from "react-hot-toast";
 
 export default function RootLayout({
@@ -14,12 +15,16 @@ export default function RootLayout({
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
       </head>
       <body>
-        <Script
-          src="https://rybbit.tanmayep.dev/api/script.js"
-          data-site-id="3"
-          data-track-errors="true"
-          strategy="afterInteractive"
-        />
+        {envClient.NEXT_PUBLIC_OPENPANEL_CLIENT_ID &&
+          envClient.NEXT_PUBLIC_OPENPANEL_API_URL && (
+            <OpenPanelComponent
+              clientId={envClient.NEXT_PUBLIC_OPENPANEL_CLIENT_ID}
+              apiUrl={envClient.NEXT_PUBLIC_OPENPANEL_API_URL}
+              scriptUrl={envClient.NEXT_PUBLIC_OPENPANEL_SCRIPT_URL}
+              trackScreenViews
+              trackOutgoingLinks
+            />
+          )}
         <Providers>
           {children}
           <Toaster />

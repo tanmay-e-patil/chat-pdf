@@ -24,6 +24,7 @@
     "@aws-sdk/s3-request-presigner": "^3.1068.0",
     "@clerk/nextjs": "^6.39.2",
     "@neondatabase/serverless": "^1.1.0",
+    "@openpanel/nextjs": "^1.5.4",
     "@pinecone-database/pinecone": "^4.1.0",
     "@radix-ui/react-progress": "^1.1.7",
     "@radix-ui/react-slot": "^1.1.2",

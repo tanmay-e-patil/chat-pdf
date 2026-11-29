@@ -10,6 +10,9 @@ export const envClient = createEnv({
     NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL: z.string().min(1),
     NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL: z.string().min(1),
     NEXT_PUBLIC_S3_BUCKET_NAME: z.string().min(1),
+    NEXT_PUBLIC_OPENPANEL_CLIENT_ID: z.string().min(1).optional(),
+    NEXT_PUBLIC_OPENPANEL_API_URL: z.string().url().optional(),
+    NEXT_PUBLIC_OPENPANEL_SCRIPT_URL: z.string().url().optional(),
   },
   runtimeEnv: process.env,
 });

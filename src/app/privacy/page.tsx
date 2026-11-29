@@ -22,7 +22,7 @@ const sections = [
   {
     title: "Analytics",
     items: [
-      "We use self-hosted page analytics (Rybbit) for page views and errors. Session replay is off, so your documents and chats are not recorded.",
+      "We use self-hosted analytics (OpenPanel) for page views and outbound link clicks. Session replay is off, so your documents and chats are not recorded.",
     ],
   },
   {
