@@ -23,7 +23,7 @@
     "@aws-sdk/client-s3": "^3.848.0",
     "@aws-sdk/s3-request-presigner": "^3.1068.0",
     "@clerk/nextjs": "^6.39.2",
-    "@neondatabase/serverless": "^1.1.0",
+    "@neondatabase/serverless": "^1.2.1",
     "@openpanel/nextjs": "^1.5.4",
     "@pinecone-database/pinecone": "^4.1.0",
     "@radix-ui/react-progress": "^1.1.7",
