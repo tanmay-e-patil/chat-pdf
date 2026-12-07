@@ -138,7 +138,7 @@ const ChatComponent = ({
         <Button
           variant="ghost"
           size="icon"
-          className="size-9 rounded-full text-slate-300 hover:bg-white/10 hover:text-white"
+          className="size-9 shrink-0 rounded-full text-slate-300 hover:bg-white/10 hover:text-white"
           onClick={() => clearMessages()}
           disabled={isClearing || messages.length === 0}
           aria-label="Clear messages"
@@ -183,7 +183,7 @@ const ChatComponent = ({
               disabled={!view.canAsk}
             />
             <Button
-              className="size-11 rounded-full bg-emerald-400 p-0 text-slate-950 hover:bg-emerald-300"
+              className="size-11 shrink-0 rounded-full bg-emerald-400 p-0 text-slate-950 hover:bg-emerald-300"
               disabled={!view.canAsk || isBusy}
               aria-label="Send"
             >
