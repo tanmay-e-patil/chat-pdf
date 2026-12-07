@@ -58,7 +58,7 @@
     "react-pdf": "^11.0.0",
     "stripe": "^17.6.0",
     "tailwind-merge": "^3.0.1",
-    "uuid": "^14.0.0",
+    "uuid": "^14.0.3",
     "zod": "^3.25.76"
   },
   "devDependencies": {
