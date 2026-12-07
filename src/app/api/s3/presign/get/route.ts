@@ -1,4 +1,5 @@
 import { getAuthenticatedUserId, getOwnedChatByFileKey } from "@/lib/authz";
+import { recordHttpRequest } from "@/lib/metrics";
 import { getS3PresignedUrl } from "@/lib/s3";
 import { NextResponse } from "next/server";
 
@@ -28,6 +29,7 @@ export async function GET(request: Request) {
       presignedUrl,
     };
 
+    recordHttpRequest("/api/s3/presign/get", 200);
     return NextResponse.json(response);
   } catch (error) {
     console.error(error);

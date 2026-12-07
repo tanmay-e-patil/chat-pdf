@@ -12,6 +12,11 @@
 
 # testing
 /coverage
+/playwright-report/
+/test-results/
+
+# local dev preview fixtures & storage
+/.local-preview/
 
 # next.js
 /.next/

@@ -13,6 +13,7 @@ export const envClient = createEnv({
     NEXT_PUBLIC_OPENPANEL_CLIENT_ID: z.string().min(1).optional(),
     NEXT_PUBLIC_OPENPANEL_API_URL: z.string().url().optional(),
     NEXT_PUBLIC_OPENPANEL_SCRIPT_URL: z.string().url().optional(),
+    NEXT_PUBLIC_DEV_AUTH_ENABLED: z.string().optional(),
   },
   runtimeEnv: process.env,
 });

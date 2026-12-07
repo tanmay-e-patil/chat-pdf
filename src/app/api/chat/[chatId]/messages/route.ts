@@ -1,5 +1,6 @@
 import { getAuthenticatedUserId, getOwnedChat } from "@/lib/authz";
 import { clearConversation, loadConversation } from "@/lib/chat-messages";
+import { recordHttpRequest } from "@/lib/metrics";
 import { NextResponse } from "next/server";
 
 export const GET = async (
@@ -17,6 +18,7 @@ export const GET = async (
     return NextResponse.json({ error: "Chat not found" }, { status: 404 });
   }
 
+  recordHttpRequest("/api/chat/[chatId]/messages", 200);
   return NextResponse.json(await loadConversation(chatId, userId), {
     status: 200,
   });

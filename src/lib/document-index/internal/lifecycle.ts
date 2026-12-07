@@ -5,6 +5,7 @@ import { and, eq, isNull, lt, or, type SQL } from "drizzle-orm";
 import { awsConfig } from "@/lib/aws";
 import { db } from "@/lib/db";
 import { chats, type DrizzleChat } from "@/lib/db/schema";
+import { isDevRuntimeAllowed } from "@/lib/dev-mode";
 import { env } from "@/lib/env/server";
 import { downloadFromS3 } from "@/lib/s3-server";
 import {
@@ -141,7 +142,7 @@ function claimablePredicate(trigger: IndexTrigger): SQL {
 
 async function dispatch(job: IndexJob): Promise<void> {
   if (!env.AWS_INGESTION_LAMBDA_NAME) {
-    if (process.env.NODE_ENV === "development") {
+    if (process.env.NODE_ENV === "development" || isDevRuntimeAllowed()) {
       // Dev only: production must use Lambda so PDF bytes stay in AWS.
       void runIndexJob(job);
       return;

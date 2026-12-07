@@ -1,9 +1,11 @@
 import ChatWorkspace from "@/components/ChatWorkspace";
+import { getAuthenticatedUserId } from "@/lib/authz";
 import { loadConversation } from "@/lib/chat-messages";
 import { db } from "@/lib/db";
 import { chats } from "@/lib/db/schema";
+import { getDevCredentials } from "@/lib/dev-auth";
+import { isDevAuthEnabled } from "@/lib/dev-mode";
 import { ensureIndexed, indexStateOf } from "@/lib/document-index";
-import { auth } from "@clerk/nextjs/server";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 
@@ -13,7 +15,7 @@ type Props = {
 
 const ChatPage = async (props: Props) => {
   const chatId = (await props.params).chatId;
-  const { userId } = await auth();
+  const userId = await getAuthenticatedUserId();
   if (!userId) {
     return redirect("/sign-in");
   }
@@ -46,6 +48,7 @@ const ChatPage = async (props: Props) => {
         fileKey={currentChat.fileKey}
         initialIndexState={indexState}
         initialMessages={initialMessages}
+        devAuthEmail={isDevAuthEnabled() ? getDevCredentials().email : null}
       />
     </main>
   );

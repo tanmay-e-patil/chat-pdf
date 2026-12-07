@@ -8,6 +8,7 @@ import React from "react";
 import { Button } from "./ui/button";
 import {
   FileText,
+  LogOut,
   MessageCircle,
   PanelLeftClose,
   PlusCircle,
@@ -29,9 +30,15 @@ type Props = {
   chats: SidebarChat[];
   chatId: string;
   onCollapse: () => void;
+  devAuthEmail?: string | null;
 };
 
-const ChatSideBar = ({ chats, chatId, onCollapse }: Props) => {
+const ChatSideBar = ({
+  chats,
+  chatId,
+  onCollapse,
+  devAuthEmail = null,
+}: Props) => {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { mutate } = useMutation({
@@ -128,16 +135,36 @@ const ChatSideBar = ({ chats, chatId, onCollapse }: Props) => {
         ))}
       </div>
       <div className="mt-4 flex min-h-12 items-center justify-center border-t border-white/10 pt-4 text-white">
-        <UserButton
-          afterSignOutUrl="/"
-          showName
-          appearance={{
-            elements: {
-              userButtonOuterIdentifier: "text-slate-200",
-              userButtonBox: "text-slate-200",
-            },
-          }}
-        />
+        {devAuthEmail ? (
+          <div className="flex w-full items-center justify-between gap-2 text-xs text-slate-300">
+            <span className="truncate">{devAuthEmail}</span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="shrink-0 rounded-full text-slate-300 hover:bg-white/10 hover:text-white"
+              onClick={async () => {
+                await fetch("/api/dev-auth", { method: "DELETE" });
+                router.push("/sign-in");
+                router.refresh();
+              }}
+            >
+              <LogOut className="mr-1.5 size-3.5" />
+              Sign out
+            </Button>
+          </div>
+        ) : (
+          <UserButton
+            afterSignOutUrl="/"
+            showName
+            appearance={{
+              elements: {
+                userButtonOuterIdentifier: "text-slate-200",
+                userButtonBox: "text-slate-200",
+              },
+            }}
+          />
+        )}
       </div>
     </aside>
   );

@@ -3,6 +3,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedUserId, getOwnedChat } from "@/lib/authz";
 import { bedrock } from "@/lib/bedrock";
+import { isLocalAiEnabled } from "@/lib/dev-mode";
+import { createLocalChatModel } from "@/lib/local-ai";
+import { recordHttpRequest } from "@/lib/metrics";
 import {
   appendAssistantMessage,
   appendUserMessage,
@@ -49,8 +52,13 @@ export async function POST(req: Request) {
   await appendUserMessage(chat.id, userId, question);
   console.log("grounded turn", { chatId, mode: turn.mode });
 
+  const model = isLocalAiEnabled()
+    ? createLocalChatModel(turn.system, question)
+    : bedrock(env.BEDROCK_CHAT_MODEL_ID);
+  recordHttpRequest("/api/ai", 200);
+
   const result = streamText({
-    model: bedrock(env.BEDROCK_CHAT_MODEL_ID),
+    model,
     system: turn.system,
     messages: turn.messages,
   });

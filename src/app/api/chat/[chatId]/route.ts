@@ -3,6 +3,7 @@ import { clearConversation } from "@/lib/chat-messages";
 import { db } from "@/lib/db";
 import { chats } from "@/lib/db/schema";
 import { deleteDocumentIndex, indexStateOf } from "@/lib/document-index";
+import { recordHttpRequest } from "@/lib/metrics";
 import { deleteFromS3 } from "@/lib/s3";
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
@@ -23,6 +24,7 @@ export const GET = async (
     return NextResponse.json({ error: "Chat not found" }, { status: 404 });
   }
 
+  recordHttpRequest("/api/chat/[chatId]", 200);
   return NextResponse.json({ indexState: indexStateOf(chat) }, { status: 200 });
 };
 

@@ -7,8 +7,18 @@ import {
 import { InvokeModelCommand } from "@aws-sdk/client-bedrock-runtime";
 import { z } from "zod";
 import { bedrockClient } from "@/lib/bedrock";
+import { isLocalAiEnabled } from "@/lib/dev-mode";
 import { env } from "@/lib/env/server";
 import type { Chunk } from "./chunk";
+import {
+  localDeleteNamespace,
+  localEmbed,
+  localFetchPassages,
+  localListChunkIds,
+  localPruneOtherVersions,
+  localQueryPassages,
+  localWriteChunks,
+} from "./local-store";
 import { IndexFailure } from "./pdf";
 
 export const INDEX_VERSION = 1;
@@ -57,6 +67,9 @@ function toEmbeddingInput(text: string): string {
 }
 
 export async function embed(text: string): Promise<number[]> {
+  if (isLocalAiEnabled()) {
+    return localEmbed(toEmbeddingInput(text));
+  }
   const response = await bedrockClient.send(
     new InvokeModelCommand({
       modelId: env.BEDROCK_EMBEDDING_MODEL_ID,
@@ -74,6 +87,10 @@ export async function writeChunks(
   fileKey: string,
   chunks: Chunk[],
 ): Promise<void> {
+  if (isLocalAiEnabled()) {
+    await localWriteChunks(fileKey, chunks, INDEX_VERSION, vectorId);
+    return;
+  }
   const records = await mapWithConcurrency(
     chunks,
     EMBED_CONCURRENCY,
@@ -105,6 +122,10 @@ export async function writeChunks(
 }
 
 export async function pruneOtherVersions(fileKey: string): Promise<void> {
+  if (isLocalAiEnabled()) {
+    await localPruneOtherVersions(fileKey, ID_PREFIX);
+    return;
+  }
   const ns = namespace(fileKey);
   const stale: string[] = [];
   let paginationToken: string | undefined;
@@ -121,6 +142,10 @@ export async function pruneOtherVersions(fileKey: string): Promise<void> {
 }
 
 export async function deleteNamespace(fileKey: string): Promise<void> {
+  if (isLocalAiEnabled()) {
+    await localDeleteNamespace(fileKey);
+    return;
+  }
   await namespace(fileKey).deleteAll();
 }
 
@@ -128,6 +153,9 @@ export async function listChunkIds(
   fileKey: string,
   limit: number,
 ): Promise<{ ids: string[]; truncated: boolean }> {
+  if (isLocalAiEnabled()) {
+    return localListChunkIds(fileKey, ID_PREFIX, limit);
+  }
   const ns = namespace(fileKey);
   const ids: string[] = [];
   let paginationToken: string | undefined;
@@ -150,6 +178,9 @@ export async function fetchPassages(
   fileKey: string,
   ids: string[],
 ): Promise<Passage[]> {
+  if (isLocalAiEnabled()) {
+    return localFetchPassages(fileKey, ids, INDEX_VERSION);
+  }
   const ns = namespace(fileKey);
   const passages: Passage[] = [];
   for (const batch of batches(ids, FETCH_BATCH)) {
@@ -167,6 +198,9 @@ export async function queryPassages(
   query: string,
   topK: number,
 ): Promise<Passage[]> {
+  if (isLocalAiEnabled()) {
+    return localQueryPassages(fileKey, query, topK, INDEX_VERSION);
+  }
   const { matches } = await namespace(fileKey).query({
     vector: await embed(query),
     topK,

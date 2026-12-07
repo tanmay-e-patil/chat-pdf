@@ -28,6 +28,7 @@ type Props = {
   fileKey: string;
   initialIndexState: IndexState;
   initialMessages: ChatUIMessage[];
+  devAuthEmail?: string | null;
 };
 
 // `seq` changes on every click so citing the same passage twice still jumps.
@@ -39,6 +40,7 @@ export default function ChatWorkspace({
   fileKey,
   initialIndexState,
   initialMessages,
+  devAuthEmail = null,
 }: Props) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [target, setTarget] = useState<CiteTarget | null>(null);
@@ -58,6 +60,7 @@ export default function ChatWorkspace({
           chats={chats}
           chatId={chatId}
           onCollapse={() => setSidebarOpen(false)}
+          devAuthEmail={devAuthEmail}
         />
       ) : (
         <Button

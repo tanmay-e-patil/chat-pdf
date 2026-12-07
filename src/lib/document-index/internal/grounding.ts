@@ -2,6 +2,7 @@ import "server-only";
 import { generateText, type ModelMessage } from "ai";
 import { bedrock } from "@/lib/bedrock";
 import type { DrizzleChat } from "@/lib/db/schema";
+import { isLocalAiEnabled } from "@/lib/dev-mode";
 import { env } from "@/lib/env/server";
 import {
   citedClaims,
@@ -111,6 +112,10 @@ async function standaloneQuery(
   history: ChatUIMessage[],
   question: string,
 ): Promise<string> {
+  if (isLocalAiEnabled()) {
+    const lastUser = history.findLast((message) => message.role === "user");
+    return lastUser ? `${messageText(lastUser)} ${question}` : question;
+  }
   const transcript = history
     .slice(-REWRITE_HISTORY_MESSAGES)
     .map(

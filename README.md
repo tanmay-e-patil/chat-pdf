@@ -57,6 +57,33 @@ flowchart LR
 6. Run the development server with `pnpm dev`.
 7. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
+## Local Testing, Performance & Tailscale Preview
+
+You can run the full stack locally (and preview it remotely over Tailscale) without external AWS, Pinecone, Clerk, or Neon credentials using the isolated Docker Postgres stack and local fixtures:
+
+```bash
+# Boot local Postgres (127.0.0.1:54335), seed realistic PDFs, and start preview on 0.0.0.0:3040
+make preview
+
+# Or enable Turbopack HMR during active editing
+DEV_HMR=1 make preview
+```
+
+The preview banner prints your local URL, Tailscale MagicDNS/IP URLs, deterministic dev credentials (`dev@chatpdf.local` / `chatpdf-dev-pass`), seeded workspace link, and observability endpoints (`/healthz`, `/metrics`, `/debug/profile`).
+
+### Common Verification Targets
+
+| Command | Description |
+| --- | --- |
+| `make test` | Format check, TypeScript typecheck, ESLint, and unit tests. |
+| `make test-integration` | Real-Postgres integration tests using an isolated temporary DB (`TEST_DATABASE_URL`). |
+| `make test-e2e` | Real headless Chromium Playwright smoke suite (PDF rendering, citation highlighting, chat, upload, mobile viewport). |
+| `make bench` | Hot-path microbenchmarks with allocation stats. |
+| `make perf` | Isolated-DB end-to-end latency SLO & `/metrics` cache-hit check (`PERF_DATABASE_URL`). |
+| `make verify` | Single pre-commit gate (`test` + `build` + Lambda build + bundle budget + `test-integration`), matching CI. |
+| `make seed` | Migrate and idempotently seed the local dev DB with all UI states (ready, empty, indexing, retryable failure, non-retryable scanned PDF). |
+| `make dev-up` / `make dev-down` | Start/stop `compose.dev.yaml`. |
+
 ## Environment Variables
 
 To run this project, you will need to add the following environment variables to your `.env` file:

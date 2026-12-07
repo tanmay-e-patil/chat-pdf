@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: chatpdf-dev-postgres
+    environment:
+      POSTGRES_USER: chatpdf
+      POSTGRES_PASSWORD: chatpdf_dev_password
+      POSTGRES_DB: chatpdf_dev
+    ports:
+      - "127.0.0.1:54335:5432"
+    volumes:
+      - chatpdf_dev_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chatpdf -d chatpdf_dev"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  adminer:
+    image: adminer:4.8.1
+    container_name: chatpdf-dev-adminer
+    profiles: ["tools"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:58085:8080"
+
+volumes:
+  chatpdf_dev_pgdata:

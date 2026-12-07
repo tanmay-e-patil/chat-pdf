@@ -1,10 +1,10 @@
 import { Uploader } from "@/components/file-uploader/Uploader";
 import SubscriptionButton from "@/components/SubscriptionButton";
 import { Button } from "@/components/ui/button";
+import { getAuthenticatedUserId } from "@/lib/authz";
 import { db } from "@/lib/db";
 import { chats } from "@/lib/db/schema";
 import { checkSubscription } from "@/lib/subscriptions";
-import { auth } from "@clerk/nextjs/server";
 import { count, eq } from "drizzle-orm";
 import {
   ArrowLeft,
@@ -19,7 +19,7 @@ import { redirect } from "next/navigation";
 const steps = ["Drop your PDF", "We index the content", "Ask with citations"];
 
 export default async function UploadPage() {
-  const { userId } = await auth();
+  const userId = await getAuthenticatedUserId();
 
   if (!userId) {
     redirect("/sign-in?redirect_url=/upload");

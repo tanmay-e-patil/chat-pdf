@@ -1,15 +1,17 @@
+import { getAuthenticatedUserId } from "@/lib/authz";
 import { db } from "@/lib/db";
 import { subscriptions } from "@/lib/db/schema";
+import { isDevAuthEnabled } from "@/lib/dev-mode";
 import { env } from "@/lib/env/server";
 import { stripe } from "@/lib/stripe";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@clerk/nextjs/server";
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 export async function POST() {
   try {
-    const { userId } = await auth();
-    const user = await currentUser();
+    const userId = await getAuthenticatedUserId();
+    const user = isDevAuthEnabled() ? null : await currentUser();
     if (!userId) {
       return new NextResponse("Unauthorized", { status: 401 });
     }

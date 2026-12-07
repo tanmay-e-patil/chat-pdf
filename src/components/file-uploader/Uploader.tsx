@@ -91,7 +91,9 @@ export function Uploader() {
     onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: ["chat"] });
       if (data?.chat_id) {
-        await queryClient.invalidateQueries({ queryKey: ["chat", data.chat_id] });
+        await queryClient.invalidateQueries({
+          queryKey: ["chat", data.chat_id],
+        });
       }
     },
   });

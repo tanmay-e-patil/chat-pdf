@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: chatpdf
+          POSTGRES_PASSWORD: chatpdf_dev_password
+          POSTGRES_DB: chatpdf_dev
+        ports:
+          - 54335:5432
+        options: >-
+          --health-cmd "pg_isready -U chatpdf -d chatpdf_dev"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run full verification gate (make verify)
+        env:
+          SKIP_DOCKER: "1"
+          TEST_DATABASE_URL: postgresql://chatpdf:chatpdf_dev_password@127.0.0.1:54335/chatpdf_dev
+        run: make verify

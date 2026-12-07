@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button";
 import SubscriptionButton from "@/components/SubscriptionButton";
+import { getAuthenticatedUserId } from "@/lib/authz";
 import { db } from "@/lib/db";
 import { chats } from "@/lib/db/schema";
 import { checkSubscription } from "@/lib/subscriptions";
-import { auth } from "@clerk/nextjs/server";
 import { eq } from "drizzle-orm";
 import {
   ArrowRight,
@@ -47,7 +47,7 @@ const benefits = [
 const steps = ["Upload PDF", "Ask in plain English", "Use cited answers"];
 
 export default async function Home() {
-  const { userId } = await auth();
+  const userId = await getAuthenticatedUserId();
   const isAuth = !!userId;
   let isPro = false;
   let firstChat: { id: string } | undefined;
@@ -223,18 +223,18 @@ export default async function Home() {
           <div className="rounded-[2.5rem] border border-white/10 bg-white/[.04] p-6">
             <h3 className="text-2xl font-semibold">Free</h3>
             <p className="mt-3 text-5xl font-semibold">$0</p>
-            <p className="mt-2 text-slate-400">Try ChatPDF with one document.</p>
+            <p className="mt-2 text-slate-400">
+              Try ChatPDF with one document.
+            </p>
             <ul className="mt-8 space-y-3 text-slate-300">
-              {[
-                "1 PDF chat",
-                "Cited AI answers",
-                "Secure PDF upload",
-              ].map((feature) => (
-                <li key={feature} className="flex items-center gap-3">
-                  <CheckCircle2 className="size-5 text-emerald-300" />
-                  {feature}
-                </li>
-              ))}
+              {["1 PDF chat", "Cited AI answers", "Secure PDF upload"].map(
+                (feature) => (
+                  <li key={feature} className="flex items-center gap-3">
+                    <CheckCircle2 className="size-5 text-emerald-300" />
+                    {feature}
+                  </li>
+                ),
+              )}
             </ul>
             <Button
               asChild
@@ -275,7 +275,9 @@ export default async function Home() {
                   asChild
                   className="w-full rounded-full bg-emerald-400 text-slate-950 hover:bg-emerald-300"
                 >
-                  <Link href="/sign-in?redirect_url=/upload">Upgrade to Pro</Link>
+                  <Link href="/sign-in?redirect_url=/upload">
+                    Upgrade to Pro
+                  </Link>
                 </Button>
               )}
             </div>

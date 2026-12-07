@@ -1,6 +1,19 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
+import {
+  NextResponse,
+  type NextFetchEvent,
+  type NextRequest,
+} from "next/server";
+import { isDevAuthEnabled } from "./lib/dev-mode";
 
-export default clerkMiddleware();
+const clerk = clerkMiddleware();
+
+export default function middleware(req: NextRequest, event: NextFetchEvent) {
+  if (isDevAuthEnabled()) {
+    return NextResponse.next();
+  }
+  return clerk(req, event);
+}
 
 export const config = {
   matcher: [

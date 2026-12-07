@@ -1,5 +1,6 @@
 import { getAuthenticatedUserId } from "@/lib/authz";
 import { env } from "@/lib/env/server";
+import { getLocalObjectUrl, isLocalStorageEnabled } from "@/lib/local-storage";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -38,6 +39,14 @@ export async function POST(request: Request) {
 
     const safeFileName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
     const fileKey = `uploads/${userId}/${uuidv4()}-${safeFileName}`;
+
+    if (isLocalStorageEnabled()) {
+      return NextResponse.json({
+        presignedUrl: getLocalObjectUrl(fileKey),
+        key: fileKey,
+      });
+    }
+
     const command = new PutObjectCommand({
       Bucket: env.NEXT_PUBLIC_S3_BUCKET_NAME,
       ContentType: contentType,
